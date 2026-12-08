@@ -32,6 +32,6 @@ inci-check checks a photo of a cosmetic ingredient list against a user's persona
 - New UI uses the `src/ui/` components and design tokens (ADR 7).
 - Text in the end-user app goes through i18n, in both `en.json` and `es.json` (ADR 13). The admin UI is English only.
 
-## Known gap
+## Pending work
 
-ADR 1 says an unreliable read is flagged as unreadable. This is not implemented yet: OCR confidence is ignored, and a photo that yields no text shows "No allergens found".
+[`docs/backlog.md`](docs/backlog.md) is the project's issue tracker. Record new ideas and known problems there, and remove an item in the PR that resolves it. Note that ADR 1's flagging of unreadable photos is not implemented yet.
