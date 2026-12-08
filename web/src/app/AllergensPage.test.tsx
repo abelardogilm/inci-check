@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -50,6 +50,25 @@ describe('AllergensPage', () => {
 
     expect(screen.getByText('Linalool')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add' })).toBeInTheDocument()
+  })
+
+  it('lists both my allergens and the catalog alphabetically', async () => {
+    const named = (id: number, name: string): api.Allergen => ({ id, name })
+    const mine = [named(1, 'Linalool'), named(2, 'Citral')]
+    const others = [named(3, 'Methylisothiazolinone'), named(4, 'amyl Cinnamal')]
+    vi.spyOn(api, 'listCatalog').mockResolvedValue([...mine, ...others])
+    vi.spyOn(api, 'listMyAllergens').mockResolvedValue(mine)
+
+    renderPage()
+    await screen.findByText('Citral')
+
+    const [myList, addList] = screen.getAllByRole('list').slice(-2)
+    const names = (list: HTMLElement) =>
+      within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.firstChild?.textContent)
+    expect(names(myList)).toEqual(['Citral', 'Linalool'])
+    expect(names(addList)).toEqual(['amyl Cinnamal', 'Methylisothiazolinone'])
   })
 
   it('adds an allergen and refreshes the lists', async () => {
