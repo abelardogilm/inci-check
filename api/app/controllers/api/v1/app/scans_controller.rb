@@ -28,16 +28,20 @@ module Api
             filename: image.original_filename
           )
           text = ScanTextBuilder.call(lines.map(&:text))
-          { text: text, result: AllergenMatcher.call(text) }
+          { text: text, result: AllergenMatcher.call(text), readable: ScanQuality.readable?(lines) }
         rescue OcrClient::Error
           nil
         end
 
         def scan_summary(images, scans)
+          readable = scans.select { |scan| scan[:readable] }
+
           {
+            status: ScanQuality.status(readable.pluck(:text)),
             allergens: matched_allergens(scans),
             images_processed: scans.size,
             images_failed: images.size - scans.size,
+            images_unreadable: scans.size - readable.size,
             extracted_text: scans.pluck(:text)
           }
         end

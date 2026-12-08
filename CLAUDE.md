@@ -34,4 +34,4 @@ inci-check checks a photo of a cosmetic ingredient list against a user's persona
 
 ## Pending work
 
-[`docs/backlog.md`](docs/backlog.md) is the project's issue tracker. Record new ideas and known problems there, and remove an item in the PR that resolves it. Note that ADR 1's flagging of unreadable photos is not implemented yet.
+[`docs/backlog.md`](docs/backlog.md) is the project's issue tracker. Record new ideas and known problems there, and remove an item in the PR that resolves it.
