@@ -6,8 +6,15 @@ RSpec.describe "Api::V1::App::Scans", type: :request do
   let(:user) { create(:user) }
   let(:image) { fixture_file_upload("label.png", "image/png") }
 
-  def ocr_line(text)
-    OcrClient::Line.new(text: text, confidence: 0.9, words: [])
+  def ocr_line(text, confidence: 0.9)
+    words = text.split.map { |word| OcrClient::Word.new(text: word, confidence: confidence) }
+    OcrClient::Line.new(text: text, confidence: confidence, words: words)
+  end
+
+  def scan(*lines_per_image)
+    allow(OcrClient).to receive(:extract_lines).and_return(*lines_per_image)
+    images = Array.new(lines_per_image.size) { image }
+    post "/api/v1/app/scans", params: { images: images }, headers: user_headers(user)
   end
 
   describe "POST /api/v1/app/scans" do
@@ -164,6 +171,37 @@ RSpec.describe "Api::V1::App::Scans", type: :request do
       it "reports the failed image" do
         expect(response.parsed_body["images_failed"]).to eq(1)
       end
+    end
+
+    it "reports a scan with the ingredient list read as ok" do
+      scan([ocr_line("Ingredients: Aqua, Glycerin")])
+
+      expect(response.parsed_body["status"]).to eq("ok")
+    end
+
+    it "reports a photo with no text as unreadable" do
+      scan([])
+
+      expect(response.parsed_body).to include("status" => "unreadable", "images_unreadable" => 1)
+    end
+
+    it "reports a scan without the ingredient list header" do
+      scan([ocr_line("400 ml Hamburg")])
+
+      expect(response.parsed_body["status"]).to eq("no_ingredient_list")
+    end
+
+    it "still returns allergens matched in a poorly read photo" do
+      create(:allergen, name: "Limonene")
+      scan([ocr_line("Aqua, Limonene", confidence: 0.2)])
+
+      expect(response.parsed_body["allergens"].pluck("name")).to eq(["Limonene"])
+    end
+
+    it "counts the unreadable photos of an otherwise good scan" do
+      scan([ocr_line("Ingredients: Aqua")], [])
+
+      expect(response.parsed_body).to include("status" => "ok", "images_unreadable" => 1)
     end
 
     it "fails with 422 when every image fails" do

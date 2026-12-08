@@ -69,7 +69,12 @@
     "error": "Could not process the submitted photos. Try again.",
     "result": "Result",
     "readCount": "Read {{processed}} of {{total}} photo(s).",
-    "noAllergens": "No allergens found.",
+    "noAllergens": "No allergens found in the text that was read. Check that your photos show the whole list.",
+    "somePhotosUnread": "Some photos could not be read, so the result may be incomplete.",
+    "status": {
+      "unreadable": "The photo could not be read reliably. Take another one, well lit, straight and close to the list.",
+      "no_ingredient_list": "The ingredient list was not found. Take another photo that includes the word \"Ingredients\"."
+    },
     "debugToggle": "Extracted text (debug)",
     "debugImage": "Image {{index}}:",
     "debugNoText": "(no text read)"

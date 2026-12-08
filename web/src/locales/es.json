@@ -69,7 +69,12 @@
     "error": "No se pudieron procesar las fotos enviadas. Inténtalo de nuevo.",
     "result": "Resultado",
     "readCount": "Leídas {{processed}} de {{total}} foto(s).",
-    "noAllergens": "No se encontraron alérgenos.",
+    "noAllergens": "No se han encontrado alérgenos en el texto leído. Comprueba que las fotos muestran la lista completa.",
+    "somePhotosUnread": "Algunas fotos no se han podido leer, así que el resultado puede estar incompleto.",
+    "status": {
+      "unreadable": "No se ha podido leer bien la foto. Haz otra con buena luz, recta y cerca de la lista.",
+      "no_ingredient_list": "No se ha encontrado la lista de ingredientes. Haz otra foto que incluya la palabra \"Ingredients\"."
+    },
     "debugToggle": "Texto extraído (debug)",
     "debugImage": "Imagen {{index}}:",
     "debugNoText": "(sin texto leído)"

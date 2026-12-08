@@ -4,7 +4,9 @@ Pending work and ideas, in place of an issue tracker. Add items as they come up 
 
 ## Bugs
 
-- **An unreadable photo shows "No allergens found"** (high). ADR 1 says an unreliable read is flagged as unreadable, but OCR confidence is ignored and empty text counts as a clean result. A first step is to say the photo could not be read when no text comes out.
+- **The first and last ingredient can be missed** (high). Text is split on commas only, so "Ingredients: Linalool" or "Parfum. www.example.com" stays one token and matches nothing.
+- **A cut-off ingredient list looks like a good read.** ADR 14 cannot detect it.
+- **The unreadable threshold is provisional** (ADR 14): check it against real photos.
 - **Login reports bad credentials for any failure**, including an unreachable server. Check sign-up and admin login for the same pattern.
 
 ## Improvements

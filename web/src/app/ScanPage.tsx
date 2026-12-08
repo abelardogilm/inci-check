@@ -146,13 +146,25 @@ export function ScanPage() {
           <h2 className="text-xl font-semibold tracking-tight">{t('scan.result')}</h2>
           <p className="mt-1 text-sm text-ink-muted">
             {t('scan.readCount', {
-              processed: result.images_processed,
+              processed: result.images_processed - result.images_unreadable,
               total: result.images_processed + result.images_failed,
             })}
           </p>
 
+          {result.status !== 'ok' && (
+            <div className="mt-4">
+              <FormError>{t(`scan.status.${result.status}`)}</FormError>
+            </div>
+          )}
+
+          {result.status === 'ok' && result.images_failed + result.images_unreadable > 0 && (
+            <div className="mt-4">
+              <FormError>{t('scan.somePhotosUnread')}</FormError>
+            </div>
+          )}
+
           {result.allergens.length === 0 ? (
-            <p className="mt-4 text-ink-muted">{t('scan.noAllergens')}</p>
+            result.status === 'ok' && <p className="mt-4 text-ink-muted">{t('scan.noAllergens')}</p>
           ) : (
             <ul className="mt-4 flex flex-wrap gap-2">
               {result.allergens.map((allergen) => (

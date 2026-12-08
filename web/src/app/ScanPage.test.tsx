@@ -20,6 +20,9 @@ beforeEach(() => {
   })
 })
 
+const noneFound =
+  'No allergens found in the text that was read. Check that your photos show the whole list.'
+
 function renderPage() {
   return render(
     <MemoryRouter>
@@ -42,8 +45,10 @@ describe('ScanPage', () => {
   it('submits the selected photos and shows the result', async () => {
     const scanSpy = vi.spyOn(api, 'submitScan').mockResolvedValue({
       allergens: [{ id: 1, name: 'Limonene', in_my_list: true }],
+      status: 'ok',
       images_processed: 1,
       images_failed: 0,
+      images_unreadable: 0,
       extracted_text: ['Aqua, Limonene'],
     })
     const user = userEvent.setup()
@@ -52,7 +57,9 @@ describe('ScanPage', () => {
     await user.upload(screen.getByLabelText('Choose from library'), makeImage())
     await user.click(screen.getByRole('button', { name: 'Scan' }))
 
-    expect(scanSpy).toHaveBeenCalledWith('test-token', [expect.objectContaining({ name: 'label.jpg' })])
+    expect(scanSpy).toHaveBeenCalledWith('test-token', [
+      expect.objectContaining({ name: 'label.jpg' }),
+    ])
     expect(await screen.findByText('Limonene')).toBeInTheDocument()
   })
 
@@ -72,8 +79,10 @@ describe('ScanPage', () => {
   it('shows a message when no allergens are found', async () => {
     vi.spyOn(api, 'submitScan').mockResolvedValue({
       allergens: [],
+      status: 'ok',
       images_processed: 1,
       images_failed: 0,
+      images_unreadable: 0,
       extracted_text: ['Aqua, Glycerin'],
     })
     const user = userEvent.setup()
@@ -82,7 +91,7 @@ describe('ScanPage', () => {
     await user.upload(screen.getByLabelText('Choose from library'), makeImage())
     await user.click(screen.getByRole('button', { name: 'Scan' }))
 
-    expect(await screen.findByText('No allergens found.')).toBeInTheDocument()
+    expect(await screen.findByText(noneFound)).toBeInTheDocument()
   })
 
   it('lets a selected photo be removed before submitting', async () => {
@@ -129,8 +138,10 @@ describe('ScanPage', () => {
   it('resets the form when starting a new scan', async () => {
     vi.spyOn(api, 'submitScan').mockResolvedValue({
       allergens: [],
+      status: 'ok',
       images_processed: 1,
       images_failed: 0,
+      images_unreadable: 0,
       extracted_text: ['Aqua, Glycerin'],
     })
     const user = userEvent.setup()
@@ -138,11 +149,11 @@ describe('ScanPage', () => {
     renderPage()
     await user.upload(screen.getByLabelText('Choose from library'), makeImage())
     await user.click(screen.getByRole('button', { name: 'Scan' }))
-    await screen.findByText('No allergens found.')
+    await screen.findByText(noneFound)
 
     await user.click(screen.getByRole('button', { name: 'New scan' }))
 
-    expect(screen.queryByText('No allergens found.')).not.toBeInTheDocument()
+    expect(screen.queryByText(noneFound)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove label.jpg' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Scan' })).toBeDisabled()
   })
@@ -150,8 +161,10 @@ describe('ScanPage', () => {
   it('shows the extracted OCR text for debugging', async () => {
     vi.spyOn(api, 'submitScan').mockResolvedValue({
       allergens: [],
+      status: 'ok',
       images_processed: 1,
       images_failed: 0,
+      images_unreadable: 0,
       extracted_text: ['Aqua, Glycerin'],
     })
     const user = userEvent.setup()
@@ -162,5 +175,55 @@ describe('ScanPage', () => {
 
     expect(await screen.findByText('Extracted text (debug)')).toBeInTheDocument()
     expect(screen.getByText(/Aqua, Glycerin/)).toBeInTheDocument()
+  })
+
+  async function scanReturning(result: Partial<api.ScanResult>) {
+    vi.spyOn(api, 'submitScan').mockResolvedValue({
+      status: 'ok',
+      allergens: [],
+      images_processed: 1,
+      images_failed: 0,
+      images_unreadable: 0,
+      extracted_text: [''],
+      ...result,
+    })
+    const user = userEvent.setup()
+
+    renderPage()
+    await user.upload(screen.getByLabelText('Choose from library'), makeImage())
+    await user.click(screen.getByRole('button', { name: 'Scan' }))
+    await screen.findByText('Result')
+  }
+
+  it('warns about an unreadable photo instead of saying no allergens were found', async () => {
+    await scanReturning({ status: 'unreadable', images_unreadable: 1 })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('could not be read reliably')
+    expect(screen.getByText('Read 0 of 1 photo(s).')).toBeInTheDocument()
+    expect(screen.queryByText(noneFound)).not.toBeInTheDocument()
+  })
+
+  it('warns when the ingredient list was not found', async () => {
+    await scanReturning({ status: 'no_ingredient_list' })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('ingredient list was not found')
+    expect(screen.queryByText(noneFound)).not.toBeInTheDocument()
+  })
+
+  it('still shows matched allergens when the read was poor', async () => {
+    await scanReturning({
+      status: 'unreadable',
+      images_unreadable: 1,
+      allergens: [{ id: 1, name: 'Limonene', in_my_list: true }],
+    })
+
+    expect(screen.getByText('Limonene')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('warns that the result may be incomplete when one of the photos was unreadable', async () => {
+    await scanReturning({ images_processed: 2, images_unreadable: 1 })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('may be incomplete')
   })
 })

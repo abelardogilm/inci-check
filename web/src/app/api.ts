@@ -95,9 +95,11 @@ export interface ScanAllergen extends Allergen {
 }
 
 export interface ScanResult {
+  status: 'ok' | 'unreadable' | 'no_ingredient_list'
   allergens: ScanAllergen[]
   images_processed: number
   images_failed: number
+  images_unreadable: number
   extracted_text: string[]
 }
 
