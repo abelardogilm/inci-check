@@ -21,3 +21,7 @@ The icon itself (a bottle with a magnifying glass over it) is a plain hand-autho
 - Visiting the site and using "Add to Home Screen" (iOS Safari) or the install prompt (Android Chrome) now gives a real icon and opens without browser chrome (`"display": "standalone"` in the manifest) — the actual goal here.
 - No offline support — the app simply fails its API calls without a connection, same as before this change. Acceptable per the Context above; revisit if that ever becomes a real complaint.
 - The icon is deliberately simple geometry (rectangles, a circle, straight lines) specifically so it holds up when scaled down to favicon size — a more detailed illustration would turn to mush at 32px.
+
+## Update: manifest behind basic auth
+
+`inci-web` sits behind HTTP basic auth (ADR 11), and browsers request the manifest without credentials by default, so it was answered with a `401`. The `<link rel="manifest">` now sets `crossorigin="use-credentials"`.
