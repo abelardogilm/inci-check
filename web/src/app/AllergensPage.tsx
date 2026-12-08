@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui/Button'
+import { TextField } from '../ui/TextField'
 import * as api from './api'
 import { AppLayout } from './AppLayout'
 import { useAuth } from './AuthContext'
@@ -14,6 +15,7 @@ export function AllergensPage() {
   const { token } = useAuth()
   const [catalog, setCatalog] = useState<api.Allergen[]>([])
   const [mine, setMine] = useState<api.Allergen[]>([])
+  const [query, setQuery] = useState('')
 
   const refresh = useCallback(async () => {
     const [catalogResult, mineResult] = await Promise.all([
@@ -40,6 +42,8 @@ export function AllergensPage() {
 
   const myIds = new Set(mine.map((allergen) => allergen.id))
   const addable = catalog.filter((allergen) => !myIds.has(allergen.id))
+  const search = query.trim().toLowerCase()
+  const matches = addable.filter((allergen) => allergen.name.toLowerCase().includes(search))
 
   return (
     <AppLayout>
@@ -73,16 +77,31 @@ export function AllergensPage() {
       {addable.length === 0 ? (
         <p className="mt-4 text-ink-muted">{t('allergens.allAdded')}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-line border-t border-line">
-          {addable.map((allergen) => (
-            <li key={allergen.id} className="flex items-center justify-between py-2">
-              <span>{allergen.name}</span>
-              <Button variant="ghost" onClick={() => handleAdd(allergen.id)}>
-                {t('allergens.add')}
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="mt-4">
+            <TextField
+              type="search"
+              label={t('allergens.search')}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="w-full"
+            />
+          </div>
+          {matches.length === 0 ? (
+            <p className="mt-4 text-ink-muted">{t('allergens.noMatches')}</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-line border-t border-line">
+              {matches.map((allergen) => (
+                <li key={allergen.id} className="flex items-center justify-between py-2">
+                  <span>{allergen.name}</span>
+                  <Button variant="ghost" onClick={() => handleAdd(allergen.id)}>
+                    {t('allergens.add')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </AppLayout>
   )
