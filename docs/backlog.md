@@ -4,7 +4,7 @@ Pending work and ideas, in place of an issue tracker. Add items as they come up 
 
 ## Bugs
 
-- **The first and last ingredient can be missed** (high). Text is split on commas only, so "Ingredients: Linalool" or "Parfum. www.example.com" stays one token and matches nothing.
+- **The first or last ingredient is still missed without punctuation**, when OCR drops the colon after the header or the final period.
 - **A cut-off ingredient list looks like a good read.** ADR 14 cannot detect it.
 - **The unreadable threshold is provisional** (ADR 14): check it against real photos.
 - **Login reports bad credentials for any failure**, including an unreachable server. Check sign-up and admin login for the same pattern.
