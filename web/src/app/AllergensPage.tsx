@@ -5,6 +5,10 @@ import * as api from './api'
 import { AppLayout } from './AppLayout'
 import { useAuth } from './AuthContext'
 
+function sortByName(allergens: api.Allergen[]) {
+  return [...allergens].sort((a, b) => a.name.localeCompare(b.name))
+}
+
 export function AllergensPage() {
   const { t } = useTranslation()
   const { token } = useAuth()
@@ -16,8 +20,8 @@ export function AllergensPage() {
       api.listCatalog(token!),
       api.listMyAllergens(token!),
     ])
-    setCatalog(catalogResult)
-    setMine(mineResult)
+    setCatalog(sortByName(catalogResult))
+    setMine(sortByName(mineResult))
   }, [token])
 
   useEffect(() => {
