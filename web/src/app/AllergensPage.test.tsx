@@ -71,6 +71,29 @@ describe('AllergensPage', () => {
     expect(names(addList)).toEqual(['amyl Cinnamal', 'Methylisothiazolinone'])
   })
 
+  it('filters the allergens to add by name, ignoring case', async () => {
+    vi.spyOn(api, 'listCatalog').mockResolvedValue([limonene, linalool])
+    vi.spyOn(api, 'listMyAllergens').mockResolvedValue([])
+    const user = userEvent.setup()
+
+    renderPage()
+    await user.type(await screen.findByRole('searchbox', { name: 'Search by name' }), 'LINA')
+
+    expect(screen.getByText('Linalool')).toBeInTheDocument()
+    expect(screen.queryByText('Limonene')).not.toBeInTheDocument()
+  })
+
+  it('says so when nothing matches the search', async () => {
+    vi.spyOn(api, 'listCatalog').mockResolvedValue([limonene])
+    vi.spyOn(api, 'listMyAllergens').mockResolvedValue([])
+    const user = userEvent.setup()
+
+    renderPage()
+    await user.type(await screen.findByRole('searchbox'), 'zzz')
+
+    expect(screen.getByText('No allergens to add match your search.')).toBeInTheDocument()
+  })
+
   it('adds an allergen and refreshes the lists', async () => {
     vi.spyOn(api, 'listCatalog').mockResolvedValue([limonene])
     vi.spyOn(api, 'listMyAllergens').mockResolvedValueOnce([]).mockResolvedValueOnce([limonene])

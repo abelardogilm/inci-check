@@ -52,6 +52,8 @@
     "remove": "Eliminar {{name}}",
     "addTitle": "Añadir un alérgeno",
     "allAdded": "Ya has añadido todos los alérgenos del catálogo.",
+    "search": "Buscar por nombre",
+    "noMatches": "Ningún alérgeno por añadir coincide con la búsqueda.",
     "add": "Añadir"
   },
   "scan": {

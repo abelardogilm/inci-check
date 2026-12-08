@@ -52,6 +52,8 @@
     "remove": "Remove {{name}}",
     "addTitle": "Add an allergen",
     "allAdded": "Every catalog allergen is already on your list.",
+    "search": "Search by name",
+    "noMatches": "No allergens to add match your search.",
     "add": "Add"
   },
   "scan": {
