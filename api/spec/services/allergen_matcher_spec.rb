@@ -72,6 +72,18 @@ RSpec.describe AllergenMatcher do
       expect(result.allergens).to contain_exactly(limonene)
     end
 
+    it "matches the first ingredient after the list header" do
+      result = described_class.call("Ingredients: Limonene, Aqua")
+
+      expect(result.allergens).to contain_exactly(limonene)
+    end
+
+    it "matches the last ingredient when more label text follows" do
+      result = described_class.call("Aqua, Limonene. www.example.com 400 ml")
+
+      expect(result.allergens).to contain_exactly(limonene)
+    end
+
     it "ignores blank segments from stray commas" do
       result = described_class.call("Aqua,, Limonene,")
 
