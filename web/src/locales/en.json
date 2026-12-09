@@ -67,7 +67,6 @@
   "scan": {
     "title": "Scan a label",
     "subtitle": "A couple of angles helps if the label is curved or glare-affected.",
-    "addPhoto": "Add a photo of the ingredient list",
     "takePhoto": "Take a photo",
     "chooseFromLibrary": "Choose from library",
     "removePhoto": "Remove {{name}}",

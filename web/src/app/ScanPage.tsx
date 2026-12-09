@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Button, buttonBase, buttonVariants } from '../ui/Button'
+import { Button } from '../ui/Button'
 import { FormError } from '../ui/FormError'
+import { CameraIcon, CloseIcon, ImageIcon } from '../ui/icons'
 import * as api from './api'
 import { AppLayout } from './AppLayout'
+import { CaptureCard } from './CaptureCard'
 import { ScanResultView } from './ScanResultView'
 import { useAuth } from './AuthContext'
 
@@ -19,8 +21,6 @@ export function ScanPage() {
   const navigate = useNavigate()
   const handledLocation = useRef<string | null>(null)
   const resultRef = useRef<HTMLDivElement>(null)
-  const cameraInputRef = useRef<HTMLInputElement>(null)
-  const libraryInputRef = useRef<HTMLInputElement>(null)
 
   const previews = useMemo(() => images.map((image) => URL.createObjectURL(image)), [images])
   useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews])
@@ -57,8 +57,6 @@ export function ScanPage() {
     setImages([])
     setResult(null)
     setError(null)
-    if (cameraInputRef.current) cameraInputRef.current.value = ''
-    if (libraryInputRef.current) libraryInputRef.current.value = ''
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -81,21 +79,38 @@ export function ScanPage() {
 
   return (
     <AppLayout>
-      <h1 className="text-3xl font-semibold tracking-tight">{t('scan.title')}</h1>
-      <p className="mt-2 text-ink-muted">{t('scan.subtitle')}</p>
+      <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight">{t('scan.title')}</h1>
+      <p className="mt-3 text-base leading-relaxed text-ink-muted">{t('scan.subtitle')}</p>
 
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-        <div className="flex flex-col items-center gap-3 border border-dashed border-line px-6 py-8 text-center">
-          <span className="font-medium text-ink">{t('scan.addPhoto')}</span>
-          <div className="mt-2 flex gap-3">
-            <label
-              htmlFor="camera-photo"
-              className={`${buttonBase} ${buttonVariants.primary} cursor-pointer`}
-            >
+      {images.length === 0 ? (
+        <CaptureCard onFilesSelected={handleFilesSelected} />
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+          <ul className="grid grid-cols-3 gap-3">
+            {images.map((image, index) => (
+              <li key={`${image.name}-${index}`} className="relative aspect-square">
+                <img
+                  src={previews[index]}
+                  alt={image.name}
+                  className="size-full border border-line object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleRemove(index)}
+                  aria-label={t('scan.removePhoto', { name: image.name })}
+                  className="absolute -top-2 -right-2 flex size-8 items-center justify-center border border-line bg-white text-ink-muted transition-colors before:absolute before:-inset-2 before:content-[''] hover:border-flag hover:text-flag"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex gap-3">
+            <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 border border-ink px-3 text-center text-sm leading-tight font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-scan">
+              <CameraIcon size={20} />
               {t('scan.takePhoto')}
               <input
-                ref={cameraInputRef}
-                id="camera-photo"
                 type="file"
                 accept="image/*"
                 capture="environment"
@@ -104,14 +119,10 @@ export function ScanPage() {
                 className="sr-only"
               />
             </label>
-            <label
-              htmlFor="library-photos"
-              className={`${buttonBase} ${buttonVariants.ghost} cursor-pointer`}
-            >
+            <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 border border-ink px-3 text-center text-sm leading-tight font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-scan">
+              <ImageIcon size={20} />
               {t('scan.chooseFromLibrary')}
               <input
-                ref={libraryInputRef}
-                id="library-photos"
                 type="file"
                 accept="image/*"
                 multiple
@@ -121,41 +132,22 @@ export function ScanPage() {
               />
             </label>
           </div>
-        </div>
 
-        {images.length > 0 && (
-          <ul className="flex flex-wrap gap-3">
-            {images.map((image, index) => (
-              <li key={`${image.name}-${index}`} className="relative">
-                <img
-                  src={previews[index]}
-                  alt={image.name}
-                  className="h-20 w-20 border border-line object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleRemove(index)}
-                  aria-label={t('scan.removePhoto', { name: image.name })}
-                  className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center border border-line bg-paper text-ink-muted transition-colors hover:border-flag hover:text-flag"
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="flex gap-3">
-          <Button type="submit" disabled={images.length === 0 || submitting}>
-            {submitting ? t('scan.scanning') : t('scan.scan')}
-          </Button>
-          {(images.length > 0 || result || error) && (
-            <Button type="button" variant="ghost" onClick={handleReset}>
+          <div className="flex gap-3">
+            <button
+              type="submit"
+              disabled={submitting}
+              aria-busy={submitting}
+              className="h-14 flex-1 bg-scan text-base font-semibold text-white transition-colors hover:bg-scan/90 disabled:opacity-60"
+            >
+              {submitting ? t('scan.scanning') : t('scan.scan')}
+            </button>
+            <Button type="button" variant="ghost" onClick={handleReset} className="h-14">
               {t('scan.newScan')}
             </Button>
-          )}
-        </div>
-      </form>
+          </div>
+        </form>
+      )}
 
       {error && (
         <div className="mt-4">

@@ -36,10 +36,11 @@ function makeImage(name = 'label.jpg') {
 }
 
 describe('ScanPage', () => {
-  it('disables the scan button until a photo is selected', () => {
+  it('offers the camera and no scan button until a photo is selected', () => {
     renderPage()
 
-    expect(screen.getByRole('button', { name: 'Scan' })).toBeDisabled()
+    expect(screen.getByLabelText('Take a photo')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Scan' })).not.toBeInTheDocument()
   })
 
   it('submits the selected photos and shows the result', async () => {
@@ -103,7 +104,8 @@ describe('ScanPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remove label.jpg' }))
 
-    expect(screen.getByRole('button', { name: 'Scan' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Scan' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Take a photo')).toBeInTheDocument()
   })
 
   it('offers a dedicated single-shot camera input, without multiple set', () => {
@@ -127,9 +129,8 @@ describe('ScanPage', () => {
     const user = userEvent.setup()
 
     renderPage()
-    const input = screen.getByLabelText('Choose from library')
-    await user.upload(input, makeImage('one.jpg'))
-    await user.upload(input, makeImage('two.jpg'))
+    await user.upload(screen.getByLabelText('Choose from library'), makeImage('one.jpg'))
+    await user.upload(screen.getByLabelText('Choose from library'), makeImage('two.jpg'))
 
     expect(screen.getByRole('button', { name: 'Remove one.jpg' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove two.jpg' })).toBeInTheDocument()
@@ -155,7 +156,7 @@ describe('ScanPage', () => {
 
     expect(screen.queryByText(noneFound)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remove label.jpg' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Scan' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Scan' })).not.toBeInTheDocument()
   })
 
   it('shows the extracted OCR text for debugging', async () => {
