@@ -84,6 +84,21 @@
     },
     "debugToggle": "Extracted text (debug)",
     "debugImage": "Image {{index}}:",
-    "debugNoText": "(no text read)"
+    "debugNoText": "(no text read)",
+    "summary": {
+      "mine_one": "{{count}} allergen from your list",
+      "mine_other": "{{count}} allergens from your list",
+      "checkAdvice": "Check before using this product.",
+      "noneMineTitle": "None from your list",
+      "noneMine": "Allergens from the catalog were found, but none is on your list."
+    },
+    "inYourList": "Your list",
+    "notInYourList": "Not on your list",
+    "noneTitle": "Nothing found in the text that was read",
+    "statusTitle": {
+      "unreadable": "Could not read the photo",
+      "no_ingredient_list": "Ingredient list not found"
+    },
+    "somePhotosUnreadTitle": "Some photos were not read"
   }
 }

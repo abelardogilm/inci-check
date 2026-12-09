@@ -18,7 +18,12 @@ Three directions were compared on the same screens: "Etiqueta" (the existing lab
 - **A scan hub as Home**: a dark viewfinder card with the camera button, a library button and three photo tips.
 - **A second color, `scan` (`#2f7d6b`)**, for the camera and active navigation. ADR 7's rule stays: `flag` is the only alert color, and `scan` never marks a result as good.
 
-The remaining screens (scan, result, my allergens) follow in later changes.
+The scan result follows the same rules:
+
+- An allergen from the user's list is a solid `flag` row with a warning icon, listed first, under a summary card that counts them. Other catalog allergens are plain rows marked "not on your list".
+- An unreadable photo or a missing ingredient list is a `flag` card with a title, as in ADR 14. Having nothing to report is a neutral information card, never a check mark or a green state.
+
+The remaining screens (scan and my allergens) follow in later changes.
 
 ## Consequences
 

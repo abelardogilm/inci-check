@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -218,7 +218,7 @@ describe('ScanPage', () => {
     })
 
     expect(screen.getByText('Limonene')).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getAllByRole('alert')).toHaveLength(2)
   })
 
   it('warns that the result may be incomplete when one of the photos was unreadable', async () => {
@@ -238,5 +238,36 @@ describe('ScanPage', () => {
 
     expect(screen.getByRole('button', { name: 'Remove from-camera.jpg' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Scan' })).toBeEnabled()
+  })
+
+  it('summarizes the allergens from my list and shows them first', async () => {
+    await scanReturning({
+      allergens: [
+        { id: 1, name: 'Limonene', in_my_list: false },
+        { id: 2, name: 'Methylisothiazolinone', in_my_list: true },
+        { id: 3, name: 'Benzisothiazolinone', in_my_list: true },
+      ],
+    })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('2 allergens from your list')
+    const list = screen.getByText('Limonene').closest('ul')!
+    const names = within(list)
+      .getAllByRole('listitem')
+      .map((item) => item.firstChild?.textContent)
+    expect(names).toEqual(['Benzisothiazolinone', 'Methylisothiazolinone', 'Limonene'])
+  })
+
+  it('says when allergens were found but none is on my list', async () => {
+    await scanReturning({ allergens: [{ id: 1, name: 'Limonene', in_my_list: false }] })
+
+    expect(screen.getByRole('status')).toHaveTextContent('None from your list')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('Not on your list')).toBeInTheDocument()
+  })
+
+  it('titles the message when nothing was found in the text that was read', async () => {
+    await scanReturning({})
+
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing found in the text that was read')
   })
 })
