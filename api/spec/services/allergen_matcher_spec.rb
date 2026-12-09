@@ -84,6 +84,38 @@ RSpec.describe AllergenMatcher do
       expect(result.allergens).to contain_exactly(limonene)
     end
 
+    it "splits on the signs the OCR reads in place of a middle dot" do
+      result = described_class.call("Aqua « Glycerin » Limonene * Citral + Aqua")
+
+      expect(result.unmatched_tokens).to eq(%w[Aqua Glycerin Citral Aqua])
+    end
+
+    it "splits on bullets and middle dots" do
+      result = described_class.call("Aqua • Limonene · Glycerin")
+
+      expect(result.allergens).to contain_exactly(limonene)
+    end
+
+    it "splits a name printed in two languages on its spaced slash" do
+      result = described_class.call("AQUA / WATER, LIMONENE / LIMONÈNE")
+
+      expect(result.allergens).to contain_exactly(limonene)
+    end
+
+    it "matches an allergen followed by a footnote asterisk" do
+      result = described_class.call("Aqua, Limonene*, Glycerin")
+
+      expect(result.allergens).to contain_exactly(limonene)
+    end
+
+    it "keeps a slash without spaces inside a name" do
+      create(:allergen_alias, allergen: limonene, name: "limonene leaf/twig oil")
+
+      result = described_class.call("Aqua, Limonene Leaf/Twig Oil")
+
+      expect(result.allergens).to contain_exactly(limonene)
+    end
+
     it "ignores blank segments from stray commas" do
       result = described_class.call("Aqua,, Limonene,")
 
