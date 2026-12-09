@@ -5,6 +5,7 @@ import { Button, buttonBase, buttonVariants } from '../ui/Button'
 import { FormError } from '../ui/FormError'
 import * as api from './api'
 import { AppLayout } from './AppLayout'
+import { ScanResultView } from './ScanResultView'
 import { useAuth } from './AuthContext'
 
 export function ScanPage() {
@@ -17,11 +18,16 @@ export function ScanPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const handledLocation = useRef<string | null>(null)
+  const resultRef = useRef<HTMLDivElement>(null)
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const libraryInputRef = useRef<HTMLInputElement>(null)
 
   const previews = useMemo(() => images.map((image) => URL.createObjectURL(image)), [images])
   useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews])
+
+  useEffect(() => {
+    resultRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }, [result])
 
   // Photos chosen with the camera buttons elsewhere in the app arrive as router state.
   useEffect(() => {
@@ -158,60 +164,8 @@ export function ScanPage() {
       )}
 
       {result && (
-        <div className="mt-8">
-          <h2 className="text-xl font-semibold tracking-tight">{t('scan.result')}</h2>
-          <p className="mt-1 text-sm text-ink-muted">
-            {t('scan.readCount', {
-              processed: result.images_processed - result.images_unreadable,
-              total: result.images_processed + result.images_failed,
-            })}
-          </p>
-
-          {result.status !== 'ok' && (
-            <div className="mt-4">
-              <FormError>{t(`scan.status.${result.status}`)}</FormError>
-            </div>
-          )}
-
-          {result.status === 'ok' && result.images_failed + result.images_unreadable > 0 && (
-            <div className="mt-4">
-              <FormError>{t('scan.somePhotosUnread')}</FormError>
-            </div>
-          )}
-
-          {result.allergens.length === 0 ? (
-            result.status === 'ok' && <p className="mt-4 text-ink-muted">{t('scan.noAllergens')}</p>
-          ) : (
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {result.allergens.map((allergen) => (
-                <li
-                  key={allergen.id}
-                  className={
-                    allergen.in_my_list
-                      ? 'border border-flag bg-flag-muted px-3 py-1 font-mono text-sm text-flag'
-                      : 'border border-line px-3 py-1 font-mono text-sm text-ink-muted'
-                  }
-                >
-                  {allergen.name}
-                  {allergen.in_my_list && <span className="ml-1">⚠</span>}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {result.extracted_text.length > 0 && (
-            <details className="mt-6 border border-line p-3 text-sm">
-              <summary className="cursor-pointer text-ink-muted">{t('scan.debugToggle')}</summary>
-              <ul className="mt-3 flex flex-col gap-3">
-                {result.extracted_text.map((text, index) => (
-                  <li key={index} className="font-mono whitespace-pre-wrap text-ink-muted">
-                    <span className="text-ink">{t('scan.debugImage', { index: index + 1 })}</span>{' '}
-                    {text || t('scan.debugNoText')}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
+        <div ref={resultRef}>
+          <ScanResultView result={result} />
         </div>
       )}
     </AppLayout>

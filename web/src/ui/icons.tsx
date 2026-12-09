@@ -48,3 +48,17 @@ export const ImageIcon = (props: IconProps) => (
     <path d="M4 18l5-5 4 4 3-3 4 4" />
   </Icon>
 )
+
+export const WarnIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 3l10 18H2z" />
+    <path d="M12 10v5M12 18v.5" />
+  </Icon>
+)
+
+export const InfoIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v6M12 7.5v.5" />
+  </Icon>
+)
