@@ -20,7 +20,7 @@ Cosmetic ingredient lists are a known, fairly rigid format: a comma-separated li
 
 Matching is exact-string, not fuzzy: per ADR 1, a wrong match (false positive or negative) is worse than being strict, so there's no partial/fuzzy matching, typo tolerance, or substring matching here. Garbage in (a misread OCR token) should fail to match and surface as "unmatched," not silently match something close.
 
-**Update:** tokens are also split on colons and on a period followed by a space or the end of the text. Splitting on commas alone glued the first ingredient to the "Ingredients:" header and the last one to whatever followed the list, so neither could match. Matching each token is still exact.
+**Update:** tokens are also split on colons and on a period followed by a space or the end of the text. Splitting on commas alone glued the first ingredient to the "Ingredients:" header and the last one to whatever followed the list, so neither could match. Matching each token is still exact. The first or last ingredient can still be missed if the OCR drops that colon or final period.
 
 ## Consequences
 
