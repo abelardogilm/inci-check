@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Button, buttonBase, buttonVariants } from '../ui/Button'
 import { FormError } from '../ui/FormError'
 import * as api from './api'
@@ -13,11 +14,26 @@ export function ScanPage() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<api.ScanResult | null>(null)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const handledLocation = useRef<string | null>(null)
   const cameraInputRef = useRef<HTMLInputElement>(null)
   const libraryInputRef = useRef<HTMLInputElement>(null)
 
   const previews = useMemo(() => images.map((image) => URL.createObjectURL(image)), [images])
   useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews])
+
+  // Photos chosen with the camera buttons elsewhere in the app arrive as router state.
+  useEffect(() => {
+    const photos = (location.state as { photos?: File[] } | null)?.photos
+    if (!photos?.length || handledLocation.current === location.key) return
+
+    handledLocation.current = location.key
+    setImages((current) => [...current, ...photos])
+    setResult(null)
+    setError(null)
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location, navigate])
 
   function handleFilesSelected(event: ChangeEvent<HTMLInputElement>) {
     const chosen = Array.from(event.target.files ?? [])

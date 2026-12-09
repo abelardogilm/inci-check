@@ -3,7 +3,9 @@
     "home": "Inicio",
     "scan": "Escanear",
     "myAllergens": "Mis alérgenos",
-    "logOut": "Cerrar sesión"
+    "logOut": "Cerrar sesión",
+    "main": "Principal",
+    "scanLabel": "Escanear una etiqueta"
   },
   "landing": {
     "subtitle": "Sube una foto de una lista de ingredientes para comprobarla contra tus alérgenos.",
@@ -43,6 +45,11 @@
     }
   },
   "home": {
+    "title": "Escanea una etiqueta",
+    "subtitle": "Haz una foto a la lista de ingredientes para comprobarla contra tus alérgenos.",
+    "tipLight": "buena luz",
+    "tipStraight": "foto recta",
+    "tipHeader": "incluye «Ingredients»",
     "loggedInAs": "Sesión iniciada como <email>{{email}}</email>"
   },
   "allergens": {
