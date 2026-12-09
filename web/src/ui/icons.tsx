@@ -62,3 +62,15 @@ export const InfoIcon = (props: IconProps) => (
     <path d="M12 11v6M12 7.5v.5" />
   </Icon>
 )
+
+export const CloseIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+)
+
+export const PlusIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+)
