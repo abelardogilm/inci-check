@@ -3,7 +3,9 @@
     "home": "Home",
     "scan": "Scan",
     "myAllergens": "My allergens",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "main": "Main",
+    "scanLabel": "Scan a label"
   },
   "landing": {
     "subtitle": "Upload a photo of an ingredient list to check it against your allergens.",
@@ -43,6 +45,11 @@
     }
   },
   "home": {
+    "title": "Scan a label",
+    "subtitle": "Take a photo of the ingredient list to check it against your allergens.",
+    "tipLight": "good light",
+    "tipStraight": "straight on",
+    "tipHeader": "include “Ingredients”",
     "loggedInAs": "Logged in as <email>{{email}}</email>"
   },
   "allergens": {

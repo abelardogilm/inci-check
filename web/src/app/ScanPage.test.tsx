@@ -226,4 +226,17 @@ describe('ScanPage', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('may be incomplete')
   })
+
+  it('starts with the photos handed over from a camera button', () => {
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/scan', state: { photos: [makeImage('from-camera.jpg')] } }]}
+      >
+        <ScanPage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('button', { name: 'Remove from-camera.jpg' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Scan' })).toBeEnabled()
+  })
 })

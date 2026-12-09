@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. Extended by [ADR 15](0015-mobile-first-redesign.md).
 
 ## Context
 
