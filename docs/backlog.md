@@ -4,13 +4,13 @@ Pending work and ideas, in place of an issue tracker. Add items as they come up 
 
 ## Bugs
 
-- **The web app does not install on a phone:** no icon, and it opens in the browser. The manifest and icons answer `401` behind the basic auth password, and requesting the manifest with credentials was not enough (ADR 12).
 - **A cut-off ingredient list looks like a good read.** ADR 14 cannot detect it.
 - **The unreadable threshold is provisional** (ADR 14): check it against real photos.
 - **Login reports bad credentials for any failure**, including an unreachable server. Check sign-up and admin login for the same pattern.
 
 ## Improvements
 
+- **Review exposure before removing the web basic auth:** open signup, upload size and storage, permissions, and the OCR service reachable by anyone (see below). Until then the password stays, and the web app cannot be installed on a phone: the manifest and icons answer `401` behind it (ADR 12).
 - **The OCR service is open to anyone** who knows its address. Only the API needs to reach it.
 - **OCR accuracy:** rotated photos, curved edges and text on colored backgrounds are often not read. Deskewing is a candidate for the rotated case (ADR 10).
 - **Parenthetical names** such as "Name (Synonym)" do not match (ADR 8).
