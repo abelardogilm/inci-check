@@ -25,7 +25,7 @@ The scan result follows the same rules:
 
 My allergens uses plain rows in the same mono type, with 44 px touch targets for removing and adding, section counts, and a search field that stays at the top of the screen while the long catalog scrolls. The list of the user's own allergens is not `flag`-colored: it is a setting, not an alert.
 
-The scan page itself follows in a later change.
+The scan page shares the viewfinder card with Home (`CaptureCard`). Once there are photos it shows larger thumbnails, buttons to add more, and a full-width Scan button in `scan` green. Before the first photo there is no Scan button to disable.
 
 ## Consequences
 

@@ -67,7 +67,6 @@
   "scan": {
     "title": "Escanear una etiqueta",
     "subtitle": "Un par de ángulos ayuda si la etiqueta está curvada o tiene reflejos.",
-    "addPhoto": "Añade una foto de la lista de ingredientes",
     "takePhoto": "Hacer una foto",
     "chooseFromLibrary": "Elegir de la galería",
     "removePhoto": "Eliminar {{name}}",
