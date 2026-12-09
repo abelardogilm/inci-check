@@ -126,4 +126,14 @@ describe('AllergensPage', () => {
 
     expect(await screen.findByText("You haven't added any allergens yet.")).toBeInTheDocument()
   })
+
+  it('shows how many allergens are on my list and how many can be added', async () => {
+    vi.spyOn(api, 'listCatalog').mockResolvedValue([limonene, linalool, { id: 3, name: 'Citral' }])
+    vi.spyOn(api, 'listMyAllergens').mockResolvedValue([limonene])
+
+    renderPage()
+
+    expect(await screen.findByRole('heading', { name: 'My list 1' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Add an allergen 2' })).toBeInTheDocument()
+  })
 })

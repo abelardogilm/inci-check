@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../ui/Button'
+import { CloseIcon, PlusIcon } from '../ui/icons'
 import { TextField } from '../ui/TextField'
 import * as api from './api'
 import { AppLayout } from './AppLayout'
@@ -47,38 +48,49 @@ export function AllergensPage() {
 
   return (
     <AppLayout>
-      <h1 className="text-3xl font-semibold tracking-tight">{t('allergens.title')}</h1>
-      <p className="mt-2 text-ink-muted">{t('allergens.subtitle')}</p>
+      <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight">
+        {t('allergens.title')}
+      </h1>
+      <p className="mt-3 text-base leading-relaxed text-ink-muted">{t('allergens.subtitle')}</p>
 
+      <h2 className="mt-8 flex items-baseline gap-2 text-xl font-semibold tracking-tight">
+        {t('allergens.myList')}{' '}
+        <span className="font-mono text-sm font-normal text-ink-muted">{mine.length}</span>
+      </h2>
       {mine.length === 0 ? (
-        <p className="mt-6 text-ink-muted">{t('allergens.empty')}</p>
+        <p className="mt-3 border border-dashed border-line p-4 text-ink-muted">
+          {t('allergens.empty')}
+        </p>
       ) : (
-        <ul className="mt-6 flex flex-wrap gap-2">
+        <ul className="mt-3 flex flex-col gap-2">
           {mine.map((allergen) => (
             <li
               key={allergen.id}
-              className="flex items-center gap-2 border border-line px-3 py-1 font-mono text-sm text-ink-muted"
+              className="flex items-center justify-between gap-2 border border-line bg-white pl-4"
             >
-              {allergen.name}
+              <span className="py-3 font-mono text-sm break-words">{allergen.name}</span>
               <button
                 type="button"
                 onClick={() => handleRemove(allergen.id)}
                 aria-label={t('allergens.remove', { name: allergen.name })}
-                className="text-ink-muted transition-colors hover:text-flag"
+                className="flex size-11 shrink-0 items-center justify-center text-ink-muted transition-colors hover:text-flag"
               >
-                ×
+                <CloseIcon size={20} />
               </button>
             </li>
           ))}
         </ul>
       )}
 
-      <h2 className="mt-10 text-xl font-semibold tracking-tight">{t('allergens.addTitle')}</h2>
+      <h2 className="mt-10 flex items-baseline gap-2 text-xl font-semibold tracking-tight">
+        {t('allergens.addTitle')}{' '}
+        <span className="font-mono text-sm font-normal text-ink-muted">{addable.length}</span>
+      </h2>
       {addable.length === 0 ? (
-        <p className="mt-4 text-ink-muted">{t('allergens.allAdded')}</p>
+        <p className="mt-3 text-ink-muted">{t('allergens.allAdded')}</p>
       ) : (
         <>
-          <div className="mt-4">
+          <div className="sticky top-0 z-[5] -mx-5 bg-paper px-5 py-3 md:-mx-6 md:px-6">
             <TextField
               type="search"
               label={t('allergens.search')}
@@ -88,13 +100,18 @@ export function AllergensPage() {
             />
           </div>
           {matches.length === 0 ? (
-            <p className="mt-4 text-ink-muted">{t('allergens.noMatches')}</p>
+            <p className="mt-3 text-ink-muted">{t('allergens.noMatches')}</p>
           ) : (
-            <ul className="mt-4 divide-y divide-line border-t border-line">
+            <ul className="divide-y divide-line border-y border-line">
               {matches.map((allergen) => (
-                <li key={allergen.id} className="flex items-center justify-between py-2">
-                  <span>{allergen.name}</span>
-                  <Button variant="ghost" onClick={() => handleAdd(allergen.id)}>
+                <li key={allergen.id} className="flex items-center justify-between gap-3 py-1.5">
+                  <span className="font-mono text-sm break-words">{allergen.name}</span>
+                  <Button
+                    variant="ghost"
+                    onClick={() => handleAdd(allergen.id)}
+                    className="flex h-11 shrink-0 items-center gap-1.5"
+                  >
+                    <PlusIcon size={18} />
                     {t('allergens.add')}
                   </Button>
                 </li>

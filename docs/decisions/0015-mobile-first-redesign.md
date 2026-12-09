@@ -23,7 +23,9 @@ The scan result follows the same rules:
 - An allergen from the user's list is a solid `flag` row with a warning icon, listed first, under a summary card that counts them. Other catalog allergens are plain rows marked "not on your list".
 - An unreadable photo or a missing ingredient list is a `flag` card with a title, as in ADR 14. Having nothing to report is a neutral information card, never a check mark or a green state.
 
-The remaining screens (scan and my allergens) follow in later changes.
+My allergens uses plain rows in the same mono type, with 44 px touch targets for removing and adding, section counts, and a search field that stays at the top of the screen while the long catalog scrolls. The list of the user's own allergens is not `flag`-colored: it is a setting, not an alert.
+
+The scan page itself follows in a later change.
 
 ## Consequences
 

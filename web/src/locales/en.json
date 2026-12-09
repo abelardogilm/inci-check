@@ -61,7 +61,8 @@
     "allAdded": "Every catalog allergen is already on your list.",
     "search": "Search by name",
     "noMatches": "No allergens to add match your search.",
-    "add": "Add"
+    "add": "Add",
+    "myList": "My list"
   },
   "scan": {
     "title": "Scan a label",
