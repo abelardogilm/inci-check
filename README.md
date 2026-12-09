@@ -4,9 +4,17 @@ Reading cosmetic ingredient labels is hard: tiny print, Latin names, and many sy
 
 ## How it works
 
-- Optical character recognition extracts the ingredients from the photo.
-- Each ingredient is matched against a database of INCI names and known synonyms.
-- Allergens are configurable, so it works for any allergy, not only one person's.
+- You take one or more photos of the ingredient list, and optical character recognition extracts the text.
+- Each ingredient is matched against a catalog of INCI names and known synonyms. The match is exact and deterministic: the OCR only reads text, and no model decides what is safe.
+- You choose which catalog allergens are yours, so it works for any allergy. The result flags the ones on your list.
+- A scan says when it cannot be trusted: an unreadable photo, or no ingredient list found, is reported as such instead of as "no allergens". See [ADR 14](docs/decisions/0014-scan-quality.md).
+- The app is available in English and Spanish and can be added to a phone's home screen.
+
+## Limitations
+
+- OCR is Tesseract, a deliberate trade of accuracy for weight ([ADR 9](docs/decisions/0009-ocr-engine.md)). Rotated photos, curved labels and text on colored backgrounds are often not read.
+- A partly read or cut-off ingredient list can still look like a good read.
+- Known issues and ideas are in [`docs/backlog.md`](docs/backlog.md).
 
 Design decisions and their rationale are tracked in [`docs/decisions/`](docs/decisions/).
 
@@ -29,7 +37,7 @@ cd api
 cp .env.example .env
 bundle install
 bin/rails db:prepare
-bin/rails db:seed # loads the EU's 26 fragrance allergens, see ADR 5
+bin/rails db:seed # loads the allergen catalog, see ADR 5
 bin/rails server
 ```
 
@@ -62,6 +70,10 @@ Runs at `http://localhost:8001`. See [`ocr/README.md`](ocr/README.md) for the AP
 ## Deploying
 
 Deployed to Dokku as three separate apps (one per service) — see [`docs/deploy.md`](docs/deploy.md) for the commands and [ADR 11](docs/decisions/0011-dokku-deployment.md) for why.
+
+## Working with Claude Code
+
+This project is built with [Claude Code](https://claude.com/claude-code). [`CLAUDE.md`](CLAUDE.md) holds the working rules it follows, and every change goes through a reviewed pull request.
 
 ## Contributing
 
