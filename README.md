@@ -10,6 +10,12 @@ Reading cosmetic ingredient labels is hard: tiny print, Latin names, and many sy
 - A scan says when it cannot be trusted: an unreadable photo, or no ingredient list found, is reported as such instead of as "no allergens". See [ADR 14](docs/decisions/0014-scan-quality.md).
 - The app is available in English and Spanish and can be added to a phone's home screen.
 
+## Screenshots
+
+<table>
+<tr><td align="center" valign="top"><a href="docs/images/home.png"><img src="docs/images/home.png" alt="Home: take a photo or choose one" width="150"></a><br><sub>Home: take a photo or choose one</sub></td><td align="center" valign="top"><a href="docs/images/scan.png"><img src="docs/images/scan.png" alt="Scanning three photos of a label" width="150"></a><br><sub>Scanning three photos of a label</sub></td><td align="center" valign="top"><a href="docs/images/result.png"><img src="docs/images/result.png" alt="Result: your allergens first" width="150"></a><br><sub>Result: your allergens first</sub></td><td align="center" valign="top"><a href="docs/images/allergens.png"><img src="docs/images/allergens.png" alt="My allergens" width="150"></a><br><sub>My allergens</sub></td><td align="center" valign="top"><a href="docs/images/allergens-search.png"><img src="docs/images/allergens-search.png" alt="Searching the catalog" width="150"></a><br><sub>Searching the catalog</sub></td></tr>
+</table>
+
 ## Limitations
 
 - OCR is Tesseract, a deliberate trade of accuracy for weight ([ADR 9](docs/decisions/0009-ocr-engine.md)). Rotated photos, curved labels and text on colored backgrounds are often not read.
